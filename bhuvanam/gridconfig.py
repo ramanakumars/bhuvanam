@@ -3,7 +3,7 @@ import time
 
 import numpy as np
 from pyproj import crs
-from scipy.spatial import cKDTree
+from scipy.spatial import KDTree
 
 from .planet import Planet
 from .projection import BaseProjector, Bounds, InputProjection, planetocentric_to_planetographic
@@ -94,14 +94,14 @@ class GridConfig:
             # Project to eqcyl metres for a uniform, metre-space KDTree.
             self.x_flat, self.y_flat = self.projector.transformer.transform(lon_flat, lat_flat)
             self.source_crs = self.projector.eqcyl_projection
-            self.lonlat_tree = cKDTree(np.vstack((lon_flat, lat_flat)).T)
+            self.lonlat_tree = KDTree(np.vstack((lon_flat, lat_flat)).T)
             self.coordinates = np.vstack((lon_flat, lat_flat)).T
         else:
             # Projected CRS: pixel coords are already in metres.
             self.x_flat, self.y_flat = x_flat, y_flat
             self.source_crs = self._raw_source_crs
 
-        self.pix_tree = cKDTree(np.vstack((self.x_flat, self.y_flat)).T)
+        self.pix_tree = KDTree(np.vstack((self.x_flat, self.y_flat)).T)
         n_pixels = image_shape[0] * image_shape[1]
         logger.info(
             "Built source pixel grid (%d×%d = %d pixels) in %.1fs",
