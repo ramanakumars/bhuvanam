@@ -54,8 +54,11 @@ class Observation:
 
         # try to load the data from GeoTiff
         if Path(file_path).suffix.lower() in (".tif", ".tiff"):
-            self.load_geotiff(file_path)
-            return
+            try:
+                self.load_geotiff(file_path)
+                return
+            except Exception:
+                pass
 
         # all other data that is not GeoTiff
         if bounds is None or input_projection is None:
