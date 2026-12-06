@@ -1,7 +1,7 @@
 [project]
 name = "bhuvanam"
 version = "0.1.0"
-description = "Add your description here"
+description = "Rasterizer tool for planetary observational data for easy projection across different cartographic frames"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
