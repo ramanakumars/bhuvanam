@@ -1,9 +1,19 @@
+import logging
+import time
+
 import numpy as np
 from pyproj import crs
-from scipy.spatial import cKDTree
+from scipy.spatial import KDTree
 
 from .planet import Planet
-from .projection import BaseProjector, Bounds, InputProjection, planetocentric_to_planetographic
+from .projection import (
+    BaseProjector,
+    Bounds,
+    InputProjection,
+    planetocentric_to_planetographic,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class GridConfig:
@@ -20,7 +30,7 @@ class GridConfig:
         For projected inputs: extent in that CRS's metres.
     :param image_shape: ``(height, width)`` of the source image in pixels.
     :param input_projection: Coordinate system of the source image pixels.
-        Pass an :class:`~planetary_raster.projection.InputProjection` enum value for
+        Pass an :class:`~bhuvanam.projection.InputProjection` enum value for
         equirectangular sources, or a :class:`pyproj.crs.ProjectedCRS` for any other
         projected source.
     :param filters: Optional list of spectral filter names for this dataset.
@@ -52,7 +62,9 @@ class GridConfig:
             self._raw_source_crs = input_projection
             self._planetocentric = False
         else:
-            raise TypeError(f"Unsupported input_projection type: {type(input_projection)}")
+            raise TypeError(
+                f"Unsupported input_projection type: {type(input_projection)}"
+            )
 
         self._build_grids(bounds, image_shape)
 
@@ -69,9 +81,12 @@ class GridConfig:
         * ``pix_tree`` — KDTree over (x_flat, y_flat).
         * ``lonlat_tree``, ``coordinates`` — geographic KDTree (equirectangular only).
         """
-        print('Building source pixel grid')
-        cols = np.linspace(bounds.left,   bounds.right,  image_shape[1])
-        rows = np.linspace(bounds.bottom, bounds.top,    image_shape[0])
+        t0 = time.perf_counter()
+        cols = np.linspace(bounds.left, bounds.right, image_shape[1])
+        # Row 0 in every image format (JPEG, PNG, FITS, GeoTIFF) is the topmost
+        # (northernmost) row.  Linspace from top → bottom so that pixel [0, j]
+        # maps to bounds.top and pixel [N-1, j] maps to bounds.bottom.
+        rows = np.linspace(bounds.top, bounds.bottom, image_shape[0])
         x_src, y_src = np.meshgrid(cols, rows)
         x_flat = x_src.flatten()
         y_flat = y_src.flatten()
@@ -84,13 +99,27 @@ class GridConfig:
             if self._planetocentric:
                 lat_flat = planetocentric_to_planetographic(lat_flat, self.planet)
             # Project to eqcyl metres for a uniform, metre-space KDTree.
-            self.x_flat, self.y_flat = self.projector.transformer.transform(lon_flat, lat_flat)
+            self.x_flat, self.y_flat = self.projector.transformer.transform(
+                lon_flat, lat_flat
+            )
             self.source_crs = self.projector.eqcyl_projection
-            self.lonlat_tree = cKDTree(np.vstack((lon_flat, lat_flat)).T)
+            self.lonlat_tree = KDTree(np.vstack((lon_flat, lat_flat)).T)
             self.coordinates = np.vstack((lon_flat, lat_flat)).T
         else:
             # Projected CRS: pixel coords are already in metres.
             self.x_flat, self.y_flat = x_flat, y_flat
             self.source_crs = self._raw_source_crs
 
-        self.pix_tree = cKDTree(np.vstack((self.x_flat, self.y_flat)).T)
+        self.pix_tree = KDTree(np.vstack((self.x_flat, self.y_flat)).T)
+        n_pixels = image_shape[0] * image_shape[1]
+        logger.info(
+            "Built source pixel grid (%d×%d = %d pixels) in %.1fs",
+            image_shape[1],
+            image_shape[0],
+            n_pixels,
+            time.perf_counter() - t0,
+        )
+
+    def __repr__(self) -> str:
+        crs_name = getattr(self.source_crs, 'name', str(self.source_crs))
+        return f"GridConfig(planet='{self.planet.name}', source_crs='{crs_name}')"

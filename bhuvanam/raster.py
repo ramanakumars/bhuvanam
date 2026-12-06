@@ -21,11 +21,7 @@ class Raster:
     """
 
     def __init__(
-        self,
-        data: np.ndarray,
-        projection: crs.CRS,
-        bounds: Bounds,
-        resolution: float,
+        self, data: np.ndarray, projection: crs.CRS, bounds: Bounds, resolution: float
     ):
         self.data = data
         self.projection = projection
@@ -38,6 +34,15 @@ class Raster:
     def shape(self) -> tuple[int, int, int]:
         """``(height, width, channels)`` of the data array."""
         return self.data.shape
+
+    def __repr__(self) -> str:
+        h, w, c = self.data.shape
+        crs_name = getattr(self.projection, 'name', str(self.projection))
+        return (
+            f"Raster(shape=({h}, {w}, {c}), "
+            f"resolution={self.resolution:.0f}m, "
+            f"crs='{crs_name}')"
+        )
 
     def to_geotiff(self, path: str) -> None:
         """Write to a GeoTIFF file.
@@ -82,6 +87,7 @@ class Raster:
                 bottom=t.f + t.e * src.height,  # t.e is negative for north-up
             )
             resolution = t.a
-            projection = crs.ProjectedCRS.from_wkt(src.crs.to_wkt())
+            wkt = src.crs.to_wkt()
+            projection = crs.ProjectedCRS.from_wkt(wkt)
 
         return cls(data, projection, bounds, resolution)
