@@ -21,11 +21,7 @@ class Raster:
     """
 
     def __init__(
-        self,
-        data: np.ndarray,
-        projection: crs.CRS,
-        bounds: Bounds,
-        resolution: float,
+        self, data: np.ndarray, projection: crs.CRS, bounds: Bounds, resolution: float
     ):
         self.data = data
         self.projection = projection

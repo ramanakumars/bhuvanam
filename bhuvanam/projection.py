@@ -15,6 +15,7 @@ class InputProjection(str, Enum):
     source pixel positions into the source CRS before building the KDTree.
     For a custom pyproj CRS, pass the CRS object directly instead of this enum.
     """
+
     EQUIRECTANGULAR_PLANETOGRAPHIC = "equirectangular_planetographic"
     EQUIRECTANGULAR_PLANETOCENTRIC = "equirectangular_planetocentric"
 
@@ -57,6 +58,7 @@ class Bounds:
     :param bottom: South edge (minimum y / latitude). Must be <= ``top``.
     :param top: North edge (maximum y / latitude). Must be >= ``bottom``.
     """
+
     left: float
     right: float
     bottom: float
@@ -89,7 +91,6 @@ class Bounds:
     def as_proj_tuple(self) -> tuple[float, float, float, float]:
         """Return ``(west, south, east, north)`` for pyproj/rasterio APIs."""
         return (self.left, self.bottom, self.right, self.top)
-
 
 
 class BaseProjector:

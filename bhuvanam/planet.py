@@ -18,9 +18,7 @@ class Planet(ABC):
         self.r_po = self.r_eq * (1 - self.flattening)
 
         self.ellipsoid = crs.datum.CustomEllipsoid(
-            self.name,
-            semi_major_axis=self.r_eq,
-            semi_minor_axis=self.r_po,
+            self.name, semi_major_axis=self.r_eq, semi_minor_axis=self.r_po
         )
         self.primem = crs.datum.CustomPrimeMeridian(
             longitude=0, name=f'{self.name} Prime Meridian'
@@ -37,7 +35,8 @@ class Jupiter(Planet):
     Uses the IAU 2015 reference values: equatorial radius 71,492 km and
     flattening 1/15.41 ≈ 0.06487.
     """
-    r_eq: float = 71492e3    # equatorial radius in m
+
+    r_eq: float = 71492e3  # equatorial radius in m
     flattening: float = 0.06487
     name: str = "Jupiter"
 

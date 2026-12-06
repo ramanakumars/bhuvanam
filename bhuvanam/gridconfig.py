@@ -6,7 +6,12 @@ from pyproj import crs
 from scipy.spatial import KDTree
 
 from .planet import Planet
-from .projection import BaseProjector, Bounds, InputProjection, planetocentric_to_planetographic
+from .projection import (
+    BaseProjector,
+    Bounds,
+    InputProjection,
+    planetocentric_to_planetographic,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +62,9 @@ class GridConfig:
             self._raw_source_crs = input_projection
             self._planetocentric = False
         else:
-            raise TypeError(f"Unsupported input_projection type: {type(input_projection)}")
+            raise TypeError(
+                f"Unsupported input_projection type: {type(input_projection)}"
+            )
 
         self._build_grids(bounds, image_shape)
 
@@ -92,7 +99,9 @@ class GridConfig:
             if self._planetocentric:
                 lat_flat = planetocentric_to_planetographic(lat_flat, self.planet)
             # Project to eqcyl metres for a uniform, metre-space KDTree.
-            self.x_flat, self.y_flat = self.projector.transformer.transform(lon_flat, lat_flat)
+            self.x_flat, self.y_flat = self.projector.transformer.transform(
+                lon_flat, lat_flat
+            )
             self.source_crs = self.projector.eqcyl_projection
             self.lonlat_tree = KDTree(np.vstack((lon_flat, lat_flat)).T)
             self.coordinates = np.vstack((lon_flat, lat_flat)).T
@@ -105,7 +114,10 @@ class GridConfig:
         n_pixels = image_shape[0] * image_shape[1]
         logger.info(
             "Built source pixel grid (%d×%d = %d pixels) in %.1fs",
-            image_shape[1], image_shape[0], n_pixels, time.perf_counter() - t0,
+            image_shape[1],
+            image_shape[0],
+            n_pixels,
+            time.perf_counter() - t0,
         )
 
     def __repr__(self) -> str:
