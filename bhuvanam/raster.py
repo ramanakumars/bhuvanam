@@ -88,9 +88,6 @@ class Raster:
             )
             resolution = t.a
             wkt = src.crs.to_wkt()
-            try:
-                projection = crs.ProjectedCRS.from_wkt(wkt)
-            except Exception:
-                projection = crs.CRS.from_wkt(wkt)
+            projection = crs.ProjectedCRS.from_wkt(wkt)
 
         return cls(data, projection, bounds, resolution)

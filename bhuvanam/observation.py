@@ -50,14 +50,14 @@ class Observation:
         bounds: Bounds | None = None,
         input_projection: InputProjection | crs.ProjectedCRS | None = None,
     ):
-        self.planet = planets[planet] if isinstance(planet, str) else planet
+        self.planet = planets[planet.lower()] if isinstance(planet, str) else planet
 
         # try to load the data from GeoTiff
         if Path(file_path).suffix.lower() in (".tif", ".tiff"):
             try:
                 self.load_geotiff(file_path)
                 return
-            except Exception:
+            except ValueError:
                 pass
 
         # all other data that is not GeoTiff
